@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suspects | Crime Investigation System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-shield-halved"></i>
+            <h2>Crime Investigation System</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i>Dashboard</a></li>
+            <li><a href="cases.html"><i class="fas fa-folder-open"></i>Crime Cases</a></li>
+            <li><a href="suspects.html" class="active"><i class="fas fa-user-secret"></i>Suspects</a></li>
+            <li><a href="evidence.html"><i class="fas fa-magnifying-glass"></i>Evidence</a></li>
+            <li><a href="investigators.html"><i class="fas fa-user-tie"></i>Investigators</a></li>
+            <li><a href="witnesses.html"><i class="fas fa-eye"></i>Witnesses</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-line"></i>Reports</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" onclick="handleLogout()">
+                <i class="fas fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- HEADER -->
+<header class="header">
+    <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div>
+            <h1>Suspects</h1>
+            <p>Manage and track all suspects</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="header-badge">
+            <i class="fas fa-circle" style="color:#10b981;font-size:8px;"></i>
+            <span id="userRole">Admin</span>
+        </div>
+    </div>
+</header>
+
+<!-- Sidebar Overlay (add after sidebar, before main-content) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <div>
+                    <h2><i class="fas fa-user-secret"></i>All Suspects</h2>
+                    <p>Total <span id="totalCount">0</span> suspects in the system</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i>
+                    Add New Suspect
+                </button>
+            </div>
+
+            <!-- FILTER BAR -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterSuspects('all', this)">
+                        All Suspects
+                    </button>
+                    <button class="filter-tab" onclick="filterSuspects('multiple', this)">
+                        <i class="fas fa-triangle-exclamation" style="color:#f59e0b;"></i>
+                        Multiple Cases
+                    </button>
+                    <button class="filter-tab" onclick="filterSuspects('nocase', this)">
+                        <i class="fas fa-unlink" style="color:#ef4444;"></i>
+                        No Case Linked
+                    </button>
+                </div>
+                <input
+                    type="text"
+                    class="search-input"
+                    placeholder="🔍 Search suspects..."
+                    id="searchInput"
+                    onkeyup="searchSuspects()"
+                />
+            </div>
+
+            <!-- SUSPECTS TABLE -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Suspect ID</th>
+                            <th>Legal Identity</th>
+                            <th>Date of Birth</th>
+                            <th>Aliases</th>
+                            <th>Cases Linked</th>
+                            <th>DNA Profile</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suspectsTable">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Loading suspects...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- ADD SUSPECT MODAL    -->
+    <!-- ==================== -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal" style="width:550px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Add New Suspect</h3>
+                <button class="modal-close" onclick="closeAddModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="modal-form" id="addSuspectForm">
+
+                    <!-- Divider: Personal Info -->
+                    <div style="
+                        font-size:11px;font-weight:700;
+                        color:var(--highlight);
+                        text-transform:uppercase;
+                        letter-spacing:1px;
+                        margin-bottom:12px;
+                        padding-bottom:6px;
+                        border-bottom:1px solid var(--card-border);
+                    ">
+                        <i class="fas fa-user"></i>
+                        Personal Information
+                    </div>
+
+                    <div class="form-group">
+                        <label>Legal Identity (Full Name) <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="legalIdentity"
+                            placeholder="e.g. John Michael Smith" required/>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" id="dob"/>
+                        </div>
+                        <div class="form-group">
+                            <label>DNA Profile</label>
+                            <input type="text" id="dnaProfile"
+                                placeholder="e.g. DNA-001-XYZ"/>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Physical Description</label>
+                        <textarea id="physicalDesc" rows="2"
+                            placeholder="Height, hair color, distinguishing marks..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Alias (optional)</label>
+                        <input type="text" id="aliasName"
+                            placeholder="e.g. Johnny the Snake"/>
+                    </div>
+
+                    <!-- Divider: Case Linking -->
+                    <div style="
+                        font-size:11px;font-weight:700;
+                        color:var(--highlight);
+                        text-transform:uppercase;
+                        letter-spacing:1px;
+                        margin:15px 0 12px;
+                        padding-bottom:6px;
+                        border-bottom:1px solid var(--card-border);
+                    ">
+                        <i class="fas fa-folder-open"></i>
+                        Link to Case (Optional)
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Case</label>
+                        <select id="caseSelect">
+                            <option value="">-- No Case (add later) --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Role in Case</label>
+                        <select id="suspectRole">
+                            <option value="Primary Suspect">Primary Suspect</option>
+                            <option value="Accomplice">Accomplice</option>
+                            <option value="Person of Interest">Person of Interest</option>
+                            <option value="Witness">Witness</option>
+                        </select>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-primary" onclick="addSuspect()">
+                    <i class="fas fa-plus"></i>
+                    Add Suspect
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- VIEW SUSPECT MODAL   -->
+    <!-- ==================== -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal" style="width:620px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-secret"></i> Suspect Profile</h3>
+                <button class="modal-close" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== -->
+    <!-- LINK TO CASE MODAL       -->
+    <!-- (for existing suspects)  -->
+    <!-- ======================== -->
+    <div class="modal-overlay" id="linkCaseModal">
+        <div class="modal" style="width:450px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-link"></i> Link Suspect to Case</h3>
+                <button class="modal-close" onclick="closeLinkModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="modal-form" id="linkCaseForm">
+
+                    <!-- Suspect info display -->
+                    <div style="
+                        padding:12px;
+                        background:var(--secondary);
+                        border-radius:8px;
+                        margin-bottom:15px;
+                        display:flex;
+                        align-items:center;
+                        gap:10px;
+                    ">
+                        <i class="fas fa-user-secret"
+                           style="color:var(--highlight);font-size:20px;"></i>
+                        <div>
+                            <p style="font-size:11px;color:var(--text-muted);
+                                      text-transform:uppercase;">Linking Suspect</p>
+                            <p style="font-size:14px;font-weight:700;color:white;"
+                               id="linkSuspectName">—</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Case <span style="color:#ef4444;">*</span></label>
+                        <select id="linkCaseSelect">
+                            <option value="">-- Select a Case --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Role in Case <span style="color:#ef4444;">*</span></label>
+                        <select id="linkRole">
+                            <option value="Primary Suspect">Primary Suspect</option>
+                            <option value="Accomplice">Accomplice</option>
+                            <option value="Person of Interest">Person of Interest</option>
+                            <option value="Witness">Witness</option>
+                        </select>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeLinkModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-primary" onclick="linkSuspectToCase()">
+                    <i class="fas fa-link"></i>
+                    Link to Case
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/suspects.js"></script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('open')
+        document.getElementById('sidebarOverlay').classList.toggle('active')
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigators | Crime Investigation System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-shield-halved"></i>
+            <h2>Crime Investigation System</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i>Dashboard</a></li>
+            <li><a href="cases.html"><i class="fas fa-folder-open"></i>Crime Cases</a></li>
+            <li><a href="suspects.html"><i class="fas fa-user-secret"></i>Suspects</a></li>
+            <li><a href="evidence.html"><i class="fas fa-magnifying-glass"></i>Evidence</a></li>
+            <li><a href="investigators.html" class="active"><i class="fas fa-user-tie"></i>Investigators</a></li>
+            <li><a href="witnesses.html"><i class="fas fa-eye"></i>Witnesses</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-line"></i>Reports</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" onclick="handleLogout()">
+                <i class="fas fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-content">
+
+<header class="header">
+    <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div>
+            <h1>Investigators</h1>
+            <p>Manage all investigators and departments</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="header-badge">
+            <i class="fas fa-circle" style="color:#10b981;font-size:8px;"></i>
+            <span id="userRole">Admin</span>
+        </div>
+    </div>
+</header>
+
+<!-- Sidebar Overlay (add after sidebar, before main-content) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <h2><i class="fas fa-user-tie"></i>All Investigators</h2>
+                    <p>Total <span id="totalCount">0</span> investigators</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i>
+                    Add Investigator
+                </button>
+            </div>
+
+            <!-- FILTER BAR -->
+            <div class="filter-bar">
+                <div class="filter-tabs" id="deptTabs">
+                    <button class="filter-tab active"
+                        onclick="filterByDept('all', this)">All</button>
+                </div>
+                <input type="text" class="search-input"
+                    placeholder="🔍 Search investigators..."
+                    id="searchInput" onkeyup="searchInvestigators()"/>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Badge</th>
+                            <th>Full Name</th>
+                            <th>Rank</th>
+                            <th>Specialization</th>
+                            <th>Department</th>
+                            <th>Contact</th>
+                            <th>Cases</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="investigatorsTable">
+                        <tr>
+                            <td colspan="8" class="loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Loading investigators...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ADD INVESTIGATOR MODAL -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Add Investigator</h3>
+                <button class="modal-close" onclick="closeAddModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="modal-form" id="addInvestigatorForm">
+                    <div class="form-group">
+                        <label>Badge Number</label>
+                        <input type="text" id="badgeNumber"
+                            placeholder="e.g. B006" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullName"
+                            placeholder="e.g. John Smith" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Rank</label>
+                        <select id="rank">
+                            <option value="Detective">Detective</option>
+                            <option value="Senior Detective">Senior Detective</option>
+                            <option value="Lead Detective">Lead Detective</option>
+                            <option value="Sergeant">Sergeant</option>
+                            <option value="Inspector">Inspector</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" id="specialization"
+                            placeholder="e.g. Homicide, Cyber Crime"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="text" id="contactNumber"
+                            placeholder="e.g. 555-1234"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Hire Date</label>
+                        <input type="date" id="hireDate"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="deptSelect">
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addInvestigator()">
+                    <i class="fas fa-plus"></i> Add Investigator
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW MODAL -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal" style="width:600px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-tie"></i> Investigator Profile</h3>
+                <button class="modal-close" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/investigators.js"></script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('open')
+        document.getElementById('sidebarOverlay').classList.toggle('active')
+    }
+</script>
+</body>
+</html>

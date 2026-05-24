@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Witnesses | Crime Investigation System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-shield-halved"></i>
+            <h2>Crime Investigation System</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i>Dashboard</a></li>
+            <li><a href="cases.html"><i class="fas fa-folder-open"></i>Crime Cases</a></li>
+            <li><a href="suspects.html"><i class="fas fa-user-secret"></i>Suspects</a></li>
+            <li><a href="evidence.html"><i class="fas fa-magnifying-glass"></i>Evidence</a></li>
+            <li><a href="investigators.html"><i class="fas fa-user-tie"></i>Investigators</a></li>
+            <li><a href="witnesses.html" class="active"><i class="fas fa-eye"></i>Witnesses</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-line"></i>Reports</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" onclick="handleLogout()">
+                <i class="fas fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-content">
+
+<header class="header">
+    <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div>
+            <h1>Witnesses</h1>
+            <p>Manage all witnesses and statements</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="header-badge">
+            <i class="fas fa-circle" style="color:#10b981;font-size:8px;"></i>
+            <span id="userRole">Admin</span>
+        </div>
+    </div>
+</header>
+
+<!-- Sidebar Overlay (add after sidebar, before main-content) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <h2><i class="fas fa-eye"></i>All Witnesses</h2>
+                    <p>Total <span id="totalCount">0</span> witnesses</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i>
+                    Add Witness
+                </button>
+            </div>
+
+            <!-- FILTER BAR -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <button class="filter-tab active"
+                        onclick="filterWitnesses('all', this)">
+                        All
+                    </button>
+                    <button class="filter-tab"
+                        onclick="filterWitnesses('high', this)">
+                        <i class="fas fa-star" style="color:#f59e0b;font-size:10px;"></i>
+                        High Credibility (8-10)
+                    </button>
+                    <button class="filter-tab"
+                        onclick="filterWitnesses('medium', this)">
+                        Medium (5-7)
+                    </button>
+                    <button class="filter-tab"
+                        onclick="filterWitnesses('low', this)">
+                        Low (1-4)
+                    </button>
+                </div>
+                <input type="text" class="search-input"
+                    placeholder="🔍 Search witnesses..."
+                    id="searchInput"
+                    onkeyup="searchWitnesses()"/>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Witness ID</th>
+                            <th>Name</th>
+                            <th>Credibility</th>
+                            <th>Phone Numbers</th>
+                            <th>Cases Linked</th>
+                            <th>Statement Ref</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="witnessesTable">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Loading witnesses...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- ADD WITNESS MODAL    -->
+    <!-- ==================== -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal" style="width:520px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Add Witness</h3>
+                <button class="modal-close" onclick="closeAddModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="modal-form" id="addWitnessForm">
+
+                    <!-- Personal Info -->
+                    <div style="
+                        font-size:11px;font-weight:700;
+                        color:var(--highlight);
+                        text-transform:uppercase;
+                        letter-spacing:1px;
+                        margin-bottom:12px;
+                        padding-bottom:6px;
+                        border-bottom:1px solid var(--card-border);">
+                        <i class="fas fa-user"></i> Personal Information
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Name <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="witnessName"
+                            placeholder="e.g. John Smith" required/>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label>Credibility Score (1–10)</label>
+                            <input type="number" id="credibilityScore"
+                                min="1" max="10" placeholder="e.g. 8"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Statement Reference</label>
+                            <input type="text" id="statementRef"
+                                placeholder="e.g. WS-2024-006"/>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="phoneNumber"
+                                placeholder="e.g. 555-1234"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Type</label>
+                            <select id="phoneType">
+                                <option value="Mobile">Mobile</option>
+                                <option value="Work">Work</option>
+                                <option value="Home">Home</option>
+                                <option value="Emergency">Emergency</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Case Linking -->
+                    <div style="
+                        font-size:11px;font-weight:700;
+                        color:var(--highlight);
+                        text-transform:uppercase;
+                        letter-spacing:1px;
+                        margin:15px 0 12px;
+                        padding-bottom:6px;
+                        border-bottom:1px solid var(--card-border);">
+                        <i class="fas fa-folder-open"></i>
+                        Link to Case (Optional)
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Case</label>
+                        <select id="caseLink">
+                            <option value="">-- No Case --</option>
+                        </select>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-primary" onclick="addWitness()">
+                    <i class="fas fa-plus"></i> Add Witness
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- VIEW WITNESS MODAL   -->
+    <!-- ==================== -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal" style="width:600px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-eye"></i> Witness Profile</h3>
+                <button class="modal-close" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeViewModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== -->
+    <!-- EDIT WITNESS MODAL   -->
+    <!-- ==================== -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal" style="width:550px;max-width:95%;">
+            <div class="modal-header">
+                <h3 id="editModalTitle">
+                    <i class="fas fa-pen"></i> Edit Witness
+                </h3>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="modal-form" id="editWitnessForm">
+
+                    <!-- Personal Info -->
+                    <div style="
+                        font-size:11px;font-weight:700;
+                        color:var(--highlight);
+                        text-transform:uppercase;
+                        letter-spacing:1px;
+                        margin-bottom:12px;
+                        padding-bottom:6px;
+                        border-bottom:1px solid var(--card-border);">
+                        <i class="fas fa-user"></i> Personal Information
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Name <span style="color:#ef4444;">*</span></label>
+                        <input type="text" id="editWitnessName"
+                            placeholder="e.g. John Smith" required/>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div class="form-group">
+                            <label>Credibility Score (1–10)</label>
+                            <input type="number" id="editCredibilityScore"
+                                min="1" max="10"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Statement Reference</label>
+                            <input type="text" id="editStatementRef"
+                                placeholder="e.g. WS-2024-001"/>
+                        </div>
+                    </div>
+
+                    <!-- Case Linking Section -->
+                    <div style="
+                        font-size:11px;font-weight:700;
+                        color:var(--highlight);
+                        text-transform:uppercase;
+                        letter-spacing:1px;
+                        margin:15px 0 12px;
+                        padding-bottom:6px;
+                        border-bottom:1px solid var(--card-border);">
+                        <i class="fas fa-folder-open"></i>
+                        Case Links
+                    </div>
+
+                    <!-- Currently linked cases -->
+                    <div style="margin-bottom:15px;">
+                        <label style="
+                            font-size:12px;
+                            color:var(--text-secondary);
+                            font-weight:600;
+                            display:block;
+                            margin-bottom:8px;">
+                            Currently Linked Cases
+                        </label>
+                        <div id="currentCaseLinks">
+                            <p style="color:var(--text-muted);font-size:13px;">
+                                Loading...
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Add new case link -->
+                    <div style="
+                        background:var(--secondary);
+                        padding:12px;
+                        border-radius:8px;
+                        border:1px solid var(--card-border);">
+                        <label style="
+                            font-size:12px;
+                            color:var(--text-secondary);
+                            font-weight:600;
+                            display:block;
+                            margin-bottom:8px;">
+                            <i class="fas fa-plus"
+                               style="color:var(--highlight);"></i>
+                            Link to Additional Case
+                        </label>
+                        <select id="editCaseLink"
+                            style="
+                                width:100%;
+                                padding:10px 12px;
+                                background:var(--primary);
+                                border:1px solid var(--card-border);
+                                border-radius:8px;
+                                color:white;
+                                font-size:13px;
+                                outline:none;">
+                            <option value="">-- Select Case to Add --</option>
+                        </select>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-primary" onclick="saveWitnessEdit()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/witnesses.js"></script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('open')
+        document.getElementById('sidebarOverlay').classList.toggle('active')
+    }
+</script>
+</body>
+</html>

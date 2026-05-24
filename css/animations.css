@@ -1,0 +1,196 @@
+/* ============================================
+   ANIMATIONS
+   Crime Investigation Tracking System
+   ============================================ */
+
+/* Float Animation */
+@keyframes float {
+    0%   { transform: translateY(0px);   }
+    50%  { transform: translateY(-15px); }
+    100% { transform: translateY(0px);   }
+}
+
+/* Pulse Animation */
+@keyframes pulse {
+    0%   { transform: scale(1);    opacity: 1;   }
+    50%  { transform: scale(1.05); opacity: 0.8; }
+    100% { transform: scale(1);    opacity: 1;   }
+}
+
+/* Slide Up Animation */
+@keyframes slideUp {
+    from {
+        opacity:   0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity:   1;
+        transform: translateY(0);
+    }
+}
+
+/* Slide In Left */
+@keyframes slideInLeft {
+    from {
+        opacity:   0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity:   1;
+        transform: translateX(0);
+    }
+}
+
+/* Fade In */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Fade In Up */
+@keyframes fadeInUp {
+    from {
+        opacity:   0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity:   1;
+        transform: translateY(0);
+    }
+}
+
+/* Spin */
+@keyframes spin {
+    from { transform: rotate(0deg);   }
+    to   { transform: rotate(360deg); }
+}
+
+/* Glow */
+@keyframes glow {
+    0%   { box-shadow: 0 0 5px rgba(233,69,96,0.3);  }
+    50%  { box-shadow: 0 0 20px rgba(233,69,96,0.6); }
+    100% { box-shadow: 0 0 5px rgba(233,69,96,0.3);  }
+}
+
+/* ============================================
+   PARTICLES (Login Background)
+   ============================================ */
+.particles {
+    position: fixed;
+    top:      0;
+    left:     0;
+    width:    100%;
+    height:   100%;
+    overflow: hidden;
+    z-index:  0;
+    pointer-events: none;
+}
+
+.particle {
+    position:      absolute;
+    border-radius: 50%;
+    background:    rgba(233,69,96,0.15);
+    animation:     particleFloat linear infinite;
+}
+
+.particle:nth-child(1)  { width:80px;  height:80px;  left:10%; animation-duration:15s; animation-delay:0s;   }
+.particle:nth-child(2)  { width:50px;  height:50px;  left:20%; animation-duration:20s; animation-delay:2s;   }
+.particle:nth-child(3)  { width:100px; height:100px; left:35%; animation-duration:18s; animation-delay:4s;   }
+.particle:nth-child(4)  { width:60px;  height:60px;  left:50%; animation-duration:22s; animation-delay:1s;   }
+.particle:nth-child(5)  { width:40px;  height:40px;  left:65%; animation-duration:16s; animation-delay:3s;   }
+.particle:nth-child(6)  { width:90px;  height:90px;  left:75%; animation-duration:19s; animation-delay:5s;   }
+.particle:nth-child(7)  { width:55px;  height:55px;  left:85%; animation-duration:21s; animation-delay:2s;   }
+.particle:nth-child(8)  { width:70px;  height:70px;  left:5%;  animation-duration:17s; animation-delay:6s;   }
+.particle:nth-child(9)  { width:45px;  height:45px;  left:45%; animation-duration:23s; animation-delay:1s;   }
+.particle:nth-child(10) { width:85px;  height:85px;  left:90%; animation-duration:14s; animation-delay:4s;   }
+
+@keyframes particleFloat {
+    0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================
+   PAGE TRANSITIONS
+   ============================================ */
+.page-content {
+    animation: fadeInUp 0.4s ease;
+}
+
+.stat-card:nth-child(1) { animation: fadeInUp 0.4s ease 0.1s both; }
+.stat-card:nth-child(2) { animation: fadeInUp 0.4s ease 0.2s both; }
+.stat-card:nth-child(3) { animation: fadeInUp 0.4s ease 0.3s both; }
+.stat-card:nth-child(4) { animation: fadeInUp 0.4s ease 0.4s both; }
+
+.table-container {
+    animation: fadeInUp 0.4s ease 0.3s both;
+}
+
+/* Sidebar Animation */
+.sidebar-menu li {
+    animation: slideInLeft 0.3s ease both;
+}
+
+.sidebar-menu li:nth-child(1) { animation-delay: 0.1s; }
+.sidebar-menu li:nth-child(2) { animation-delay: 0.2s; }
+.sidebar-menu li:nth-child(3) { animation-delay: 0.3s; }
+.sidebar-menu li:nth-child(4) { animation-delay: 0.4s; }
+.sidebar-menu li:nth-child(5) { animation-delay: 0.5s; }
+.sidebar-menu li:nth-child(6) { animation-delay: 0.6s; }
+.sidebar-menu li:nth-child(7) { animation-delay: 0.7s; }
+.sidebar-menu li:nth-child(8) { animation-delay: 0.8s; }
+
+/* Hover Effects */
+.stat-card,
+.card,
+.btn {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Loading Dots */
+@keyframes loadingDots {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50%       { opacity: 1;   transform: scale(1.2); }
+}
+
+/* Notification Shake */
+@keyframes shake {
+    0%, 100% { transform: translateX(0);   }
+    25%       { transform: translateX(-5px); }
+    75%       { transform: translateX(5px);  }
+}
+
+.shake {
+    animation: shake 0.4s ease;
+}
+
+/* Success Checkmark */
+@keyframes checkmark {
+    0%   { stroke-dashoffset: 50; }
+    100% { stroke-dashoffset: 0;  }
+}
+
+/* Ripple Effect */
+.btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::after {
+    content:       '';
+    position:      absolute;
+    width:         100%;
+    height:        100%;
+    top:           0;
+    left:          0;
+    background:    rgba(255,255,255,0.1);
+    transform:     scale(0);
+    border-radius: inherit;
+    transition:    transform 0.3s ease;
+}
+
+.btn:active::after {
+    transform: scale(2);
+    opacity:   0;
+}

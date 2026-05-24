@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evidence | Crime Investigation System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-shield-halved"></i>
+            <h2>Crime Investigation System</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i>Dashboard</a></li>
+            <li><a href="cases.html"><i class="fas fa-folder-open"></i>Crime Cases</a></li>
+            <li><a href="suspects.html"><i class="fas fa-user-secret"></i>Suspects</a></li>
+            <li><a href="evidence.html" class="active"><i class="fas fa-magnifying-glass"></i>Evidence</a></li>
+            <li><a href="investigators.html"><i class="fas fa-user-tie"></i>Investigators</a></li>
+            <li><a href="witnesses.html"><i class="fas fa-eye"></i>Witnesses</a></li>
+            <li><a href="reports.html"><i class="fas fa-chart-line"></i>Reports</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button class="logout-btn" onclick="handleLogout()">
+                <i class="fas fa-right-from-bracket"></i>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+<header class="header">
+    <div class="header-left" style="display:flex;align-items:center;gap:12px;">
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div>
+            <h1>Evidence</h1>
+            <p>Manage and track all evidence items</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="header-badge">
+            <i class="fas fa-circle" style="color:#10b981;font-size:8px;"></i>
+            <span id="userRole">Admin</span>
+        </div>
+    </div>
+</header>
+
+<!-- Sidebar Overlay (add after sidebar, before main-content) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<!-- Sidebar Overlay (add after sidebar, before main-content) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <h2><i class="fas fa-magnifying-glass"></i>All Evidence</h2>
+                    <p>Total <span id="totalCount">0</span> evidence items</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i>
+                    Add Evidence
+                </button>
+            </div>
+
+            <!-- FILTER BAR -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <button class="filter-tab active"
+                        onclick="filterEvidence('all', this)">All</button>
+                    <button class="filter-tab"
+                        onclick="filterEvidence('Good', this)">
+                        <i class="fas fa-circle" style="color:#10b981;font-size:8px;"></i>
+                        Good Condition
+                    </button>
+                    <button class="filter-tab"
+                        onclick="filterEvidence('Fair', this)">
+                        <i class="fas fa-circle" style="color:#f59e0b;font-size:8px;"></i>
+                        Fair Condition
+                    </button>
+                    <button class="filter-tab"
+                        onclick="filterEvidence('Poor', this)">
+                        <i class="fas fa-circle" style="color:#ef4444;font-size:8px;"></i>
+                        Poor Condition
+                    </button>
+                </div>
+                <input type="text" class="search-input"
+                    placeholder="🔍 Search evidence..."
+                    id="searchInput" onkeyup="searchEvidence()"/>
+            </div>
+
+            <!-- EVIDENCE TABLE -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Evidence ID</th>
+                            <th>Item Type</th>
+                            <th>Case</th>
+                            <th>Scene</th>
+                            <th>Condition</th>
+                            <th>Collected</th>
+                            <th>Forensic Tags</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="evidenceTable">
+                        <tr>
+                            <td colspan="8" class="loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Loading evidence...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ADD EVIDENCE MODAL -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Add Evidence</h3>
+                <button class="modal-close" onclick="closeAddModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="modal-form" id="addEvidenceForm">
+                    <div class="form-group">
+                        <label>Item Type</label>
+                        <input type="text" id="itemType"
+                            placeholder="e.g. Weapon - Knife, CCTV Footage" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Linked Case</label>
+                        <select id="caseSelect">
+                            <option value="">Select Case</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Crime Scene</label>
+                        <select id="sceneSelect">
+                            <option value="">Select Scene</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Storage Condition</label>
+                        <select id="storageCondition">
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Poor">Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Collection Timestamp</label>
+                        <input type="datetime-local" id="collectionTime"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="evidenceDesc"
+                            placeholder="Describe the evidence item..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Forensic Tag (optional)</label>
+                        <input type="text" id="forensicTag"
+                            placeholder="e.g. Fingerprint, DNA, Digital"/>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addEvidence()">
+                    <i class="fas fa-plus"></i> Add Evidence
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW EVIDENCE MODAL -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal" style="width:580px;max-width:95%;">
+            <div class="modal-header">
+                <h3><i class="fas fa-magnifying-glass"></i> Evidence Details</h3>
+                <button class="modal-close" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/evidence.js"></script>
+<script>
+    function toggleSidebar() {
+        document.querySelector('.sidebar').classList.toggle('open')
+        document.getElementById('sidebarOverlay').classList.toggle('active')
+    }
+</script>
+</body>
+</html>
